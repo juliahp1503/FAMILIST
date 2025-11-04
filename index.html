@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🍊 Login - FAMILIST</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #FFD9A0, #FFB76B);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Poppins", sans-serif;
+    }
+    .login-card {
+      background: #fff;
+      padding: 35px 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      width: 360px;
+      text-align: center;
+      animation: fadeInUp 0.8s ease;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .brand {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #FF7A1B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .brand span {
+      font-size: 36px;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    input {
+      width: 90%;
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      font-size: 15px;
+    }
+
+    button {
+      width: 100%;
+      background: #FF8C42;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    button:hover {
+      background: #ff7a1b;
+      transform: scale(1.05);
+    }
+
+    .muted {
+      color: #555;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="brand">
+      <span>🍊</span> FAMILIST
+    </div>
+    <h2>Bem-vindo!</h2>
+    <p class="muted">Entre para acessar sua lista de compras</p>
+    <input id="email" type="text" placeholder="Digite seu nome ou e-mail">
+    <input id="senha" type="password" placeholder="Senha">
+    <button onclick="doLogin()">Entrar 🛒</button>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <script>
+    function doLogin(){
+      const email = document.getElementById("email").value.trim();
+      const senha = document.getElementById("senha").value.trim();
+
+      if(email === "" || senha === ""){
+        showToast('error', 'Preencha todos os campos!');
+        return;
+      }
+
+      localStorage.setItem("app_user", JSON.stringify({ email }));
+      showToast('success', 'De novo seu chato');
+      setTimeout(()=> location.href = 'pesquisa.html', 1000);
+    }
+  </script>
+</body>
+</html>

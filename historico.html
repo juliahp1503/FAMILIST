@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Histórico — Lista de Compras</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-left">
+      <div class="brand">📚 Histórico</div>
+      <div class="small-label muted">Suas compras anteriores</div>
+    </div>
+    <nav class="nav-right">
+      <a href="pesquisa.html">Pesquisar</a>
+      <a href="lista.html">Minha Lista</a>
+      <button id="logoutBtn" class="linklike">Sair</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="historyArea" class="grid"></section>
+  </main>
+
+  <div id="toast-container"></div>
+  <script src="script.js"></script>
+  <script>
+    const user = JSON.parse(localStorage.getItem('app_user') || 'null');
+    if(!user){ showToast('error','Você precisa entrar.'); setTimeout(()=> location.href='index.html',800); }
+    document.getElementById('logoutBtn').onclick = logout;
+
+    function renderHistory(){
+      const area = document.getElementById('historyArea');
+      const history = JSON.parse(localStorage.getItem('purchase_history') || '[]');
+      if(!history.length){ area.innerHTML = '<div class="card muted card-animated"><p>Nenhuma compra finalizada ainda. 🕒</p></div>'; return; }
+
+      area.innerHTML = '';
+      history.slice().reverse().forEach(entry => {
+        const card = document.createElement('div');
+        card.className = 'card history-card card-animated';
+        const date = new Date(entry.date).toLocaleString();
+        card.innerHTML = `
+          <h3>🧾 Compra — ${date}</h3>
+          <p class="muted small">Itens: ${entry.items.length} • Total: R$ ${entry.total.toFixed(2)}</p>
+          <ul class="mini-list">
+            ${entry.items.map(i=> `<li>${i.name} — qtd ${i.quantity} — R$ ${(i.price * i.quantity).toFixed(2)}</li>`).join('')}
+          </ul>`;
+        area.appendChild(card);
+      });
+    }
+
+    renderHistory();
+  </script>
+</body>
+</html>

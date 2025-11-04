@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pesquisar — Lista de Compras</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-left">
+      <div class="brand">🛒 Lista<span class="accent">•</span>Compras</div>
+      <div class="small-label muted">Bem-vinda — <span id="userName">Usuária</span></div>
+    </div>
+    <nav class="nav-right">
+      <a href="lista.html">Minha Lista</a>
+      <a href="historico.html">Histórico</a>
+      <button id="logoutBtn" class="linklike">Sair</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="search-panel card-animated">
+      <div class="search-left">
+        <input id="searchInput" placeholder="🔎 Pesquise por produto ou categoria..." />
+      </div>
+      <div class="search-right">
+        <button id="searchBtn" class="btn">Pesquisar</button>
+      </div>
+    </section>
+
+    <section id="results" class="grid results-grid"></section>
+  </main>
+
+  <div id="toast-container"></div>
+  <script src="script.js"></script>
+  <script>
+    // protecao & ui
+    const user = JSON.parse(localStorage.getItem('app_user') || 'null');
+    if(!user){ showToast('error','Você precisa entrar. Redirecionando...'); setTimeout(()=> location.href='index.html',800); }
+    else { document.getElementById('userName').textContent = user.name; }
+    document.getElementById('logoutBtn').onclick = logout;
+
+    let produtos = [];
+    fetch('produtos.json')
+      .then(r => r.json())
+      .then(data => { produtos = data; renderProdutos(produtos); })
+      .catch(()=> showToast('error','Falha ao carregar produtos. Rode via Live Server.'));
+
+    document.getElementById('searchBtn').addEventListener('click', doSearch);
+    document.getElementById('searchInput').addEventListener('keyup', (e)=> { if(e.key==='Enter') doSearch(); });
+
+    function doSearch(){
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = produtos.filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
+      renderProdutos(filtered);
+    }
+
+    function renderProdutos(list){
+      const out = document.getElementById('results');
+      out.innerHTML = '';
+      if(!list.length){ out.innerHTML = '<p class="muted">Nenhum produto encontrado. 😕</p>'; return; }
+      list.forEach(p => {
+        const card = document.createElement('article');
+        card.className = 'product card-animated card';
+        card.innerHTML = `
+          <div class="p-head">
+            <div class="p-title"> ${p.name} <span class="emoji">🧾</span></div>
+            <div class="p-cat muted">${p.category}</div>
+          </div>
+          <div class="p-body">
+            <div class="price">R$ ${p.price.toFixed(2)}</div>
+            <div class="p-actions">
+              <input type="number" min="1" value="1" class="qtd" data-id="${p.id}" />
+              <button class="btn add" data-id="${p.id}">➕ Adicionar</button>
+            </div>
+          </div>`;
+        out.appendChild(card);
+      });
+
+      document.querySelectorAll('.btn.add').forEach(b=> b.addEventListener('click', (e)=>{
+        const id = e.currentTarget.dataset.id;
+        const qtdInput = document.querySelector(`input.qtd[data-id='${id}']`);
+        const qtd = Math.max(1, parseInt(qtdInput.value) || 1);
+        const produto = produtos.find(x=> x.id == id);
+        addToList({ ...produto, quantity: qtd });
+      }));
+    }
+  </script>
+</body>
+</html>
